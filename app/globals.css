@@ -146,7 +146,7 @@ td{padding:12px;border-top:1px solid var(--hair);vertical-align:top} td.hash{fon
 .login h1{font-family:var(--serif);font-weight:400;font-size:48px;line-height:1;margin:18px 0 6px}
 .hours{display:grid;grid-template-columns:90px 1fr 1fr;gap:8px 10px;align-items:center}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:60;padding:12px 22px;border-radius:var(--r-pill);font-weight:600}
-@media (max-width:900px){.shell{padding:8px;gap:8px}.drawer{position:fixed;right:8px;top:8px;bottom:8px;z-index:40;width:min(380px,calc(100vw - 16px))}}
+
 
 .bk.short{display:flex;align-items:center;gap:8px;padding:2px 12px;white-space:nowrap}.bk.short b{display:none}
 .modal.glass,.drawer.glass,.menu.glass,.toast.glass{background:linear-gradient(135deg,rgba(14,52,76,.96),rgba(8,30,46,.97))}
@@ -182,3 +182,34 @@ td{padding:12px;border-top:1px solid var(--hair);vertical-align:top} td.hash{fon
 .slotcol{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto;padding-right:4px}
 .slotcol .slot{padding:14px 0;border-radius:var(--r-md);font-size:17px}
 @media (max-width:1000px){.pub{grid-template-columns:1fr;padding:28px;gap:24px}.pub>section[style]{grid-column:auto!important}}
+
+/* phones and small tablets: the sidebar becomes an overlay opened from the top bar, the drawer a full-width sheet */
+.scrim{position:fixed;inset:0;background:rgba(3,12,20,.5);z-index:44}
+@media (max-width:900px){
+  .shell{padding:8px;gap:8px}
+  .sidebar{position:fixed;left:8px;top:8px;bottom:8px;width:min(300px,calc(100vw - 16px))!important;z-index:45;transform:translateX(calc(-100% - 16px));transition:transform .2s}
+  .sidebar.open{transform:none}
+  .sidebar .resize{display:none}
+  .main{width:100%}
+  .topbar{padding:8px 8px;gap:8px}
+  .topbar .pill{display:none}
+  .crumbs{font-size:15px;gap:6px}
+  .avatar{padding:4px 8px 4px 4px}.avatar .who{display:none}
+  .content{flex-direction:column;overflow:auto}
+  .panel{padding:16px;border-radius:26px}
+  .toolbar{gap:8px}.toolbar .input[type=date]{width:150px!important}
+  .drawer{position:fixed;left:8px;right:8px;bottom:8px;top:64px;width:auto;z-index:40}
+  .cards{grid-template-columns:1fr}
+  .modal{padding:20px}.modal h2{font-size:30px}
+  .panel table{min-width:520px}.panel.scroll{overflow:auto}
+  .center{padding:10px}
+  .pub{padding:22px;border-radius:30px}
+  .cal-head>div{padding:10px 4px;font-size:13px}
+}
+@media (max-width:900px){
+  .crumbs>span:first-child,.crumbs>span:nth-child(2){display:none!important} /* drop "Moorly / Section" so the page name fits */
+  .crumbs>span:nth-child(3)>i{display:none}
+  .crumbs{flex:1;min-width:0}
+  .crumbs b{overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:900px){ .topbar>span[style]{display:none!important} } /* the desktop spacer: the breadcrumb takes the room instead */

@@ -25,7 +25,7 @@ export default function Shell({ children }) {
   const router = useRouter(), path = usePathname();
   const [user, setUser] = useState(null), [crumbs, setCrumbs] = useState([]), [drawer, setDrawer] = useState(null);
   const [collapsed, setCollapsed] = useState(false), [width, setWidth] = useState(270), [menu, setMenu] = useState(false), [light, setLight] = useState(false);
-  const [toast, setToast] = useState(null);
+  const [toast, setToast] = useState(null), [narrow, setNarrow] = useState(false), [navOpen, setNavOpen] = useState(false);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -36,6 +36,8 @@ export default function Shell({ children }) {
     if (s.light) setLight(true);
   }, [router]);
   useEffect(() => { localStorage.setItem('moorly.ui', JSON.stringify({ collapsed, width, light })); document.body.classList.toggle('light', light); }, [collapsed, width, light]);
+  useEffect(() => { const mq = window.matchMedia('(max-width: 900px)'), f = () => { setNarrow(mq.matches); if (!mq.matches) setNavOpen(false); }; f(); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f); }, []);
+  useEffect(() => { setNavOpen(false); }, [path]);
   useEffect(() => { const h = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenu(false); }; document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h); }, []);
 
   const notify = useCallback((text, bad) => { setToast({ text, bad }); setTimeout(() => setToast(null), 3200); }, []);
@@ -55,7 +57,8 @@ export default function Shell({ children }) {
   return (
     <Ctx.Provider value={{ user, can, setCrumbs, drawer, openDrawer: setDrawer, closeDrawer: () => setDrawer(null), notify }}>
       <div className="shell">
-        <aside className={`sidebar glass${collapsed ? ' collapsed' : ''}`} style={{ width: collapsed ? 84 : width }} aria-label="Main">
+        {narrow && navOpen && <div className="scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />}
+        <aside className={`sidebar glass${collapsed && !narrow ? ' collapsed' : ''}${navOpen ? ' open' : ''}`} style={narrow ? undefined : { width: collapsed ? 84 : width }} aria-label="Main">
           <div className="brand"><span className="logo"><Icon name="wave" /></span><span className="label">Moorly</span></div>
           {NAV.filter((g) => !g.admin || user.role === 'admin').map((g) => (
             <div key={g.group}>
@@ -76,7 +79,7 @@ export default function Shell({ children }) {
         </aside>
         <div className="main">
           <header className="topbar glass">
-            <button className="iconbtn" onClick={() => setCollapsed(!collapsed)} data-tip="Toggle sidebar" aria-label="Toggle sidebar"><Icon name="panel" size={20} /></button>
+            <button className="iconbtn" onClick={() => (narrow ? setNavOpen(!navOpen) : setCollapsed(!collapsed))} data-tip="Toggle sidebar" aria-label="Toggle sidebar" aria-expanded={narrow ? navOpen : !collapsed}><Icon name="panel" size={20} /></button>
             <nav className="crumbs" aria-label="Breadcrumb"><span>Moorly</span>{crumbs.map((c, i) => <span key={i} style={{ display: 'contents' }}><i>/</i>{i === crumbs.length - 1 ? <b>{c}</b> : <span>{c}</span>}</span>)}</nav>
             <span style={{ flex: 1 }} />
             <span className="pill" data-tip="Times on this page use each resource's own timezone; this is yours">{browserTz()}</span>
