@@ -1,10 +1,59 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/cover-light.png">
+  <img src="docs/cover-dark.png" alt="Moorly">
+</picture>
+
 # Moorly
 
-An open-source booking engine that cannot double-book. A business lists resources (chairs, rooms, people, units),
-customers book a time, and **the database refuses overlapping bookings**, so concurrent requests cannot take the same slot.
+Self-hosted booking for anything you can reserve. A business lists its
+resources (chairs, rooms, people, units), customers pick a time, and the
+database refuses any booking that overlaps another. That is the whole product.
+
+It is a Next.js app with a PostgreSQL 16 database. It runs on your own server,
+there is no hosted plan, and it does not call home. Everything stays in your
+database.
+
+I built it because most booking tools check for a free slot in application code
+and hope two requests do not arrive together. Moorly puts the rule in Postgres,
+so two requests for the same slot cannot both win. Fifty concurrent requests,
+one booking.
 
 MIT licence. Not a fork of anything and not affiliated with Cal.com or Cal.diy; see [docs/prior-art.md](docs/prior-art.md)
 for the reference it was studied against and what it does differently.
+
+## Walkthrough
+
+**[Watch the walkthrough](https://www.loom.com/share/a2c0569429fe4927ac7919bf91400757)** - a quick tour of the app.
+
+## What it does
+
+- **Calendar.** Day and week views in each resource's own timezone. Drag a
+  booking to reschedule it, or use the keyboard.
+- **Resources and services.** Opening hours, exceptions, turnaround buffers and
+  the services each resource offers.
+- **Public booking page.** Switch it on per resource. Guests pick a time, hold
+  it for 10 minutes, confirm with a name and email, and get a private link to
+  view or cancel. Their details are stored encrypted.
+- **Users and roles.** Admin, staff and viewer, deny by default, checked for
+  every role on every endpoint.
+- **Audit log.** A tamper-evident hash chain. Edit or delete a row and the
+  broken one is named.
+- **Light, dark and phones.** Both themes are first class, and the shell works
+  on a phone.
+
+## Screenshots
+
+Everything below is the app running on seeded data.
+
+| | |
+|---|---|
+| ![Calendar](docs/shots/calendar-dark.png) | ![Week view](docs/shots/calendar-light.png) |
+| Calendar, dark | Week view, light |
+| ![Public booking](docs/shots/public-booking.png) | ![Resources](docs/shots/resources.png) |
+| Public booking page | Resources, dark |
+| ![Audit log](docs/shots/audit-log.png) | |
+| Audit log, light | |
 
 ## What is proven, and how to check it
 
@@ -24,7 +73,7 @@ The latest run is in [docs/evidence/](docs/evidence/). Measured on an i7-6500U (
 Needs Node 20.19+ and Docker.
 
 ```bash
-git clone https://github.com/shuja-shah-dev/moorly.git && cd moorly
+git clone https://github.com/shah-shuja-dev/moorly.git && cd moorly
 cp .env.example .env
 ```
 
@@ -37,7 +86,7 @@ npm ci
 docker compose up -d --wait db     # Postgres 16 on 127.0.0.1:5433
 npm run db:migrate                 # applies prisma/migrations in order, once each
 npm run db:setup                   # sets the app role password, creates the first admin from FIRST_ADMIN_*
-npm test                           # 27 tests, run one file at a time; they create and drop their own moorly_test_* databases
+npm test                           # runs one file at a time; they create and drop their own moorly_test_* databases
 npm run prove                      # same tests, writes docs/evidence/<date>/ (index.html, results.json, raw TAP)
 npm run dev                        # http://localhost:3000 : sign in with FIRST_ADMIN_EMAIL / FIRST_ADMIN_PASSWORD
 ```
